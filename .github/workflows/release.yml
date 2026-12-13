@@ -66,3 +66,21 @@ jobs:
           gh release create "$GITHUB_REF_NAME" redisos.dmg redisos.dmg.sha256 \
             --title "redisos $GITHUB_REF_NAME" --generate-notes \
             --notes "Apple Silicon, macOS 14+. Ad hoc signed, not notarized by Apple." "${flags[@]}"
+
+  homebrew:
+    needs: release
+    if: github.repository == 'bariseser/redisos' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Request Homebrew sync
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::HOMEBREW_TAP_TOKEN missing. Run the tap sync manually."
+            exit 0
+          fi
+          gh workflow run sync.yml --repo bariseser/homebrew-tap --ref master
