@@ -5,6 +5,14 @@ on:
     branches: [master, main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to repair (leave empty to run tests only)
+        type: string
+        required: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: read
@@ -21,6 +29,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
       - uses: actions/setup-go@v7
         with:
           go-version-file: Decoder/go.mod
@@ -29,22 +38,25 @@ jobs:
       - run: go test ./...
         working-directory: Decoder
       - name: Check universal packaging
-        if: matrix.runner == 'macos-26'
+        if: matrix.runner == 'macos-26' && !inputs.tag && !startsWith(github.ref, 'refs/tags/')
         run: |
           ./package.sh
 
   release:
     needs: test
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && startsWith(inputs.tag, 'v'))
     runs-on: macos-26
     timeout-minutes: 20
     permissions:
       contents: write
-    concurrency: release-${{ github.ref }}
+    concurrency: release-${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
       - uses: actions/setup-go@v7
         with:
           go-version-file: Decoder/go.mod
@@ -52,7 +64,7 @@ jobs:
       - name: Build and verify universal macOS disk image
         run: |
           set -euo pipefail
-          version=$(./scripts/version.sh "$GITHUB_REF_NAME")
+          version=$(./scripts/version.sh "$RELEASE_TAG")
           APP_VERSION="$version" APP_BUILD="$((1000 + GITHUB_RUN_NUMBER))" ./package.sh
           test "$(plutil -extract CFBundleShortVersionString raw redisos.app/Contents/Info.plist)" = "$version"
           ./dmg.sh
@@ -63,15 +75,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          flags=(--verify-tag)
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" redisos.dmg redisos.dmg.sha256 \
-            --title "redisos $GITHUB_REF_NAME" --generate-notes \
-            --notes "Intel and Apple Silicon, macOS 14+. Ad hoc signed, not notarized by Apple." "${flags[@]}"
+          repo="$GITHUB_REPOSITORY"
+          if gh release view "$RELEASE_TAG" -R "$repo" --json assets,isDraft > release.json; then
+            jq -e '.isDraft == false' release.json >/dev/null
+            # Never overwrite an existing asset. On retries verify the published
+            # DMG and derive a missing checksum from those exact bytes.
+            has_asset() {
+              jq -e --arg file "$1" 'any(.assets[]; .name == $file)' release.json >/dev/null
+            }
+            mkdir -p published
+            if has_asset redisos.dmg; then
+              gh release download "$RELEASE_TAG" -R "$repo" -p redisos.dmg -D published
+              hdiutil verify published/redisos.dmg
+              (cd published && shasum -a 256 redisos.dmg) > redisos.dmg.sha256
+            fi
+            if has_asset redisos.dmg.sha256; then
+              gh release download "$RELEASE_TAG" -R "$repo" -p redisos.dmg.sha256 -D published
+              cmp published/redisos.dmg.sha256 redisos.dmg.sha256
+            fi
+            if ! has_asset redisos.dmg; then
+              gh release upload "$RELEASE_TAG" redisos.dmg -R "$repo"
+            fi
+            if ! has_asset redisos.dmg.sha256; then
+              gh release upload "$RELEASE_TAG" redisos.dmg.sha256 -R "$repo"
+            fi
+          else
+            # A manual repair must never create a new release.
+            [[ "$GITHUB_EVENT_NAME" == push ]]
+            flags=(--verify-tag)
+            if [[ "$RELEASE_TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" redisos.dmg redisos.dmg.sha256 -R "$repo" \
+              --title "redisos $RELEASE_TAG" --generate-notes \
+              --notes "Intel and Apple Silicon, macOS 14+. Ad hoc signed, not notarized by Apple." "${flags[@]}"
+          fi
 
   homebrew:
     needs: release
-    if: github.repository == 'bariseser/redisos' && !contains(github.ref_name, '-')
+    if: github.repository == 'bariseser/redisos' && !contains(inputs.tag || github.ref_name, '-')
     permissions: {}
     uses: ./.github/workflows/homebrew.yml
     secrets:
