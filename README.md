@@ -1,83 +1,71 @@
-# redisos for macOS
+# redisos
 
-## Installation
+A native Redis client for macOS. Browse keys, inspect stream messages, follow live Pub/Sub traffic and monitor your Redis servers from one window.
 
-Download the DMG from [GitHub Releases](https://github.com/bariseser/redisos/releases) and drag redisos.app into Applications. After the first stable release syncs to the [Homebrew tap](https://github.com/bariseser/homebrew-tap), you can also install it with:
+**macOS 14 Sonoma or later · Apple Silicon and Intel · One universal download**
+
+[Download from GitHub Releases](https://github.com/bariseser/redisos/releases) · [Report an issue](https://github.com/bariseser/redisos/issues)
+
+## Install
+
+### Disk image
+
+1. Download `redisos.dmg` from [Releases](https://github.com/bariseser/redisos/releases).
+2. Open the disk image and drag **redisos** into **Applications**.
+3. Open **redisos** and choose **New Connection**.
+
+The same app runs on Intel and Apple Silicon Macs. All decoders are included. You only need access to a Redis server.
+
+> The app is ad hoc signed and has not been notarized by Apple. macOS may block it from opening.
+
+### Homebrew
+
+After the first stable release appears in the [Homebrew tap](https://github.com/bariseser/homebrew-tap), install with:
 
 ```sh
 brew install --cask bariseser/tap/redisos
 ```
 
-Release builds target Apple Silicon on macOS 14 or later. The binary decoder is bundled. End users do not need Go or a separate server process. Current builds are ad hoc signed and have not been notarized by Apple. Gatekeeper may prevent the app from opening.
+To update a Homebrew installation, quit redisos and run `brew upgrade --cask redisos`. To remove the app, run `brew uninstall --cask redisos`.
 
-## Building from source
+## Connect to Redis
 
-Install Xcode with Swift Testing support and Go 1.24 or later. Run `./package.sh` to build the app and `./dmg.sh` to create the disk image. Quit the previous version before reopening the bundle. This build uses SwiftUI, Charts, Network, Security and the system OpenSSH client.
+1. Enter a name and a host such as `127.0.0.1` with port `6379`, or paste a Redis URL. A URL overrides the port field. Use `rediss://` for TLS.
+2. Choose an environment and color so you can distinguish local, staging and production connections. Enable **Read only** when you only need to inspect data.
+3. For authentication, open **ACL, TLS, Sentinel & session**. Enter credentials separately. For an SSH jump host, first add a profile in **Settings → SSH Profiles**.
+4. Click **Test Connection**, then **Save & Connect** or **Connect Once**.
 
-## Releasing
+To edit a saved connection, click the gear next to its name in the sidebar. You can edit it while disconnected.
 
-GitHub Actions runs Swift and decoder tests and validates packaging on pull requests and pushes to master or main. Manual runs of the release workflow only test. Pushing a new tag such as `v0.9.0-beta.1` creates a GitHub prerelease. Tags matching `vX.Y.Z` create stable releases. Only push release tags from reviewed commits. The release job needs Contents write permission in this repository.
+## Explore your data
 
-Each release includes redisos.dmg and redisos.dmg.sha256. Run `shasum -a 256 -c redisos.dmg.sha256` from the directory containing both downloads. After a stable release the Homebrew job dispatches the tap sync workflow. Publish a new tag for each change.
+| Screen | What you can do |
+| --- | --- |
+| **Overview** | Check memory, throughput, key counts and the role of each connected node. |
+| **Keys** | Search by part of a name or a pattern like `orders:*`. Press Return to search and use **Load More** for additional results. |
+| **Streams** | Browse older messages, view pending entries and lag by group, and inspect individual consumers. Browsing messages does not acknowledge them. |
+| **Pub/Sub** | Subscribe to a channel or pattern like `orders:*`, filter recent messages and inspect JSON. **Replay** loads a message into the editor. Click **Send** to publish it. |
+| **CLI** | Run supported commands, reuse history and save snippets. Use ↑ and ↓ for history and Tab for completion. |
+| **Monitoring** | Follow memory, CPU, throughput and network traffic. Inspect clients and slow commands. |
+| **Data Tools** | Import and export keys. Review the destination connection and database before writing. |
 
-### Homebrew automation
+## Shortcuts
 
-Create a fine-grained GitHub token with access only to bariseser/homebrew-tap and Actions read and write permission. Store it as the Actions repository secret `HOMEBREW_TAP_TOKEN` in bariseser/redisos. If dispatch fails, the published release remains available. To retry without publishing a new tag, run [Request Homebrew sync](https://github.com/bariseser/redisos/actions/workflows/homebrew.yml) on master. Changes to that workflow also trigger a sync to verify the integration. If the token is missing or expired, run [Sync Homebrew packages](https://github.com/bariseser/homebrew-tap/actions/workflows/sync.yml) manually. Check the tap workflow for the final result.
+| Shortcut | Action |
+| --- | --- |
+| ⌘ ⇧ N | New connection |
+| ⌘ K | Quick Open |
+| ⌘ R | Refresh |
+| ⌘ ⇧ L | Lock redisos |
 
-## Connections
+## Troubleshooting
 
-- Use **New Connection** for a Redis host, a Redis URL or a Sentinel endpoint. Enter credentials separately. Standalone and Sentinel connections list active databases with key counts in the sidebar. Counts refresh every 10 seconds. DB 0 and the current selection remain available when empty. Selection lasts until disconnect. Redis Cluster hides the picker. Pub/Sub channels are independent of database selection.
-- **ACL, TLS, Sentinel & session** contains the ACL username, password, group, Keychain identity label and optional idle timeout. The password is kept in Keychain on Save. Connect Once keeps a new password in memory. TLS uses system trust. Only use plaintext on trusted networks.
-- For Sentinel, enter the Sentinel host and port, then the master name. Sentinel and Redis must accept the same credentials and transport. The app periodically resolves the master again.
-- Set up a verified jump host in **SSH Profiles**. Cluster nodes must advertise destinations reachable from the jump host.
-- The sidebar menu exports Redis connection metadata without passwords or certificates. Imported entries are read only. Reassign SSH profiles, credentials and TLS identities before connecting. Review endpoints before entering secrets.
-- Read-only mode blocks writes from all client screens. Use Redis ACLs for enforcement on the server. New production profiles default to read only. The local Activity log stores recent write command names and connection names. It does not store payloads.
-- Use ⌘K or ⌘T to open a connection. Open connections appear as tabs. ⌘R refreshes the active page. The sidebar menu offers System, Light and Dark themes.
+- **A cluster connects but some keys are missing.** Check that your Mac or SSH jump host can reach the addresses advertised by each Redis node. Redis Cluster uses database 0.
+- **A channel is missing from Pub/Sub.** Enter the channel name or pattern directly and subscribe. Pub/Sub only delivers messages while you are subscribed.
+- **A command is denied.** Check read-only mode and your Redis ACL permissions. The CLI also restricts administrative and scripting commands.
 
-## Working with data
+Saved passwords use macOS Keychain. Snippets and message templates are stored locally as plain text. Keep secrets out of them and redact sensitive data before sharing screenshots or logs.
 
-- **Keys** searches for text anywhere in a key. Explicit glob patterns such as `orders:*` pass through unchanged. Tree and Favorites operate on loaded pages. Use Load More to continue. Tree counts describe loaded rows.
-- **Actions** can change TTL, persist, copy, rename or delete. Select multiple rows for batch TTL, persist and delete. A batch can partially succeed. Rename requires the same cluster slot. Copy uses DUMP and RESTORE, does not overwrite, and applies the remaining TTL measured at the source. Stream copies can include consumer-group state.
-- Value tools support UTF-8 Base64 and simple JSON paths such as `$.items[0].price`. Compare displays previews in two columns. A matching preview does not establish equivalence of large collections or streams.
-- **CLI** supports a guarded subset of Redis commands with one request per connection. Use quotes for arguments with spaces. No scripts, destructive server administration, transactions or interactive blocking commands. History is in memory. Saved snippets are plain text on this Mac.
-- **Streams** shows the newest 50 messages. Manage groups shows up to 100 pending IDs, samples lag every three seconds, and supports group creation, ACK, claim, replay and manual trimming. Replay produces a new event. Trim uses ACKED on Redis 8.2 or later. It is a one-time action.
-- **Pub/Sub** accepts channels and glob patterns such as `orders:*`. Overlapping subscriptions can show duplicate deliveries. Pause freezes the display while the newest 500 messages continue to be buffered. Export saves visible previews, truncated to 64 KiB per message. Discovery polls connected primaries every five seconds. Messages during a disconnect are not replayed.
-- **Monitoring** samples one node every two seconds. CPU is process CPU time divided by elapsed time and can exceed 100% on multicore systems. Client and slow log data can contain sensitive values.
-- **Memory Analyzer** samples at most the chosen number of keys across primaries. It pipelines MEMORY USAGE, TYPE and TTL in batches of 50. Samples are not statistically representative. Sparse patterns can require scanning the entire keyspace.
+## Contact
 
-## Tests
-
-Use `swift test` and `(cd Decoder && go test ./...)` for offline checks. The optional integration test runs only with `REDISOS_LOCAL_READ_TEST=yes` and expects a local three-primary cluster at 127.0.0.1:6379 with 600 redora:demo:* keys.
-
-## Features
-
-Build with Swift and Go 1.24+ on macOS. The packaged app contains a local decoder executable and does not require Go at runtime. `./package.sh` compiles the icon, decoder and app, then signs them for local use. `./dmg.sh` packages the current bundle and verifies the resulting disk image. This is an ad hoc build for the local CPU architecture. Public distribution requires a trusted release signature and notarization.
-
-### Workspace and observability
-
-- Select a key to inspect the current node, memory, encoding, sampled idle time, slot where applicable, expiry time and countdown. Inspecting values can refresh Redis idle counters. Some LFU policies do not expose idle time.
-- Watch polls while its sheet is open. Intervals range from 1 to 30 seconds. The newest 100 changes are kept in memory. It compares the first 16,384 characters of previews, with line differences for formatted JSON. Changes between samples can be missed.
-- Advanced Search scans up to the selected number of matching names. It filters by node, type, expiration and size. A value filter fetches previews and skips values with reported memory over 4 MB.
-- Diagnostics samples INFO, CLUSTER and the last 128 slow log entries per primary every ten seconds while visible. Replicas appear under their primary with byte offset lag. Health findings are heuristics, not changes to server configuration. The AOF check does not determine whether scheduled snapshots meet your recovery requirements. Slow Log groups by command or client IP without showing arguments.
-- Locks expects a known string lock prefix. Search again to compare observation times. Owner text is the stored token, and first observed time is not a lock creation timestamp. Release compares the current bytes to the selected token in a single Lua operation. Use only with unique, non-reused tokens in systems where you are authorized to release locks.
-- CLI → Collections stores local plain-text templates. Variables use `{{name}}` placeholders and one `name=value` per line. Loading a template puts it in the editor for review.
-
-### Data tools
-
-- Generate supports SET NX, stream XADD with a payload field and PUBLISH. Generators are unavailable on read-only, Prod or unclassified connections. The rate is a ceiling, not a throughput guarantee. Stopping leaves completed writes in place.
-- Export works with patterns or checked rows in Keys. JSON and CSV use Base64 key/value bytes. Redis text files contain SET NX with escaped bytes. Import accepts only the matching redisos file formats. Existing keys and expired entries are skipped. TTL uses absolute expiration times. File exports support strings only. Use Copy for individual collections. Optional masking redacts matching JSON field names recursively. The exported data is not encrypted.
-- Value decoding supports text, JSON, Base64, hex, gzip, MessagePack, Protobuf and Go Gob. For Protobuf provide a FileDescriptorSet including imports and a fully qualified message name. Gob supports selected primitive, slice and map types. MessagePack custom extensions are not supported. The helper exits after five seconds and limits output to 8 MiB.
-
-### macOS
-
-Use Settings for notifications, appearance, trusted SSH profiles, authentication and session restoration. Touch ID falls back to the Mac password. Lock the app with Shift-Command-L. Locking closes workspace sessions. Session restoration is optional and reconnects saved profiles, not temporary sessions, pending work or subscriptions.
-
-Automatic update checking is opt-in. Configure a trusted HTTPS JSON feed and an independently obtained Base64 Ed25519 public key in Settings → Updates. The manifest has fields build (integer), url (HTTPS DMG), digest (Base64 SHA-256), and signature (Base64 Ed25519). Sign the UTF-8 text of the build number, absolute URL and Base64 digest, in that order, separated by LF with no trailing newline. The app checks on launch and daily while open. Verified downloads are staged in the user cache for manual installation. No feed is bundled.
-
-### Consumer details
-
-Open Streams, select a stream and choose Consumers. This read-only view uses XINFO GROUPS, XINFO CONSUMERS and XPENDING directly. It works without the example Go workers, their heartbeat keys, or the Node.js frontend. The group selector shows the group lag, pending count and last delivered ID. Select a consumer to page through pending IDs, idle times and delivery counts. Live refresh runs every three seconds while the view is open. Missing inactive data is shown as a dash. An idle consumer is not necessarily offline.
-
-## Application identity
-
-The macOS bundle identifier, preference keys and Keychain services retain their original identifiers to keep existing connections and SSH profiles accessible after the rename. The local integration tests use the original demo dataset.
+Developed by [Barış Eser](https://github.com/bariseser) · [bariseser@gmail.com](mailto:bariseser@gmail.com)
