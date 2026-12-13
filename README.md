@@ -8,7 +8,7 @@
 
 Browse keys, follow messages and investigate performance from one workspace.
 
-**[Releases](https://github.com/bariseser/redisos/releases)** · [Installation](#install) · [Feature guide](#explore-your-data) · [Report an issue](https://github.com/bariseser/redisos/issues)
+**[Website](https://bariseser.github.io/redisos/)** · [Interactive tour](https://bariseser.github.io/redisos/#tour) · [Releases](https://github.com/bariseser/redisos/releases) · [Installation](#install) · [Feature guide](#explore-your-data) · [Report an issue](https://github.com/bariseser/redisos/issues)
 
 <sub>macOS 14 Sonoma or later &nbsp; · &nbsp; Intel and Apple Silicon &nbsp; · &nbsp; Universal DMG</sub>
 
