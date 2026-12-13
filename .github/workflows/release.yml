@@ -1,0 +1,68 @@
+name: Test and release redisos
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: Decoder/go.mod
+          cache-dependency-path: Decoder/go.sum
+      - run: swift test
+      - run: go test ./...
+        working-directory: Decoder
+      - name: Check packaging
+        run: |
+          ./package.sh
+          codesign --verify --deep --strict redisos.app
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-26
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    concurrency: release-${{ github.ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: Decoder/go.mod
+          cache-dependency-path: Decoder/go.sum
+      - name: Build and verify Apple Silicon disk image
+        run: |
+          set -euo pipefail
+          version=$(./scripts/version.sh "$GITHUB_REF_NAME")
+          test "$(uname -m)" = arm64
+          APP_VERSION="$version" APP_BUILD="$((1000 + GITHUB_RUN_NUMBER))" ./package.sh
+          codesign --verify --deep --strict redisos.app
+          test "$(plutil -extract CFBundleShortVersionString raw redisos.app/Contents/Info.plist)" = "$version"
+          ./dmg.sh
+          shasum -a 256 redisos.dmg > redisos.dmg.sha256
+          shasum -a 256 -c redisos.dmg.sha256
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          flags=(--verify-tag)
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" redisos.dmg redisos.dmg.sha256 \
+            --title "redisos $GITHUB_REF_NAME" --generate-notes \
+            --notes "Apple Silicon, macOS 14+. Ad hoc signed, not notarized by Apple." "${flags[@]}"

@@ -1,0 +1,11 @@
+.build/
+/redisos.app/
+/redisos.dmg
+
+.DS_Store
+.swiftpm/
+.env
+.env.*
+*.p12
+*.p8
+/redisos.dmg.sha256
