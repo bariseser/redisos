@@ -1,10 +1,20 @@
+<div align="center">
+
+<img src="docs/icon.png" width="108" alt="redisos app icon">
+
 # redisos
 
-A native Redis client for macOS. Browse keys, inspect stream messages, follow live Pub/Sub traffic and monitor your Redis servers from one window.
+**A native Redis client for Mac**
 
-**macOS 14 Sonoma or later · Apple Silicon and Intel · One universal download**
+Browse keys, follow messages and investigate performance from one workspace.
 
-[Download from GitHub Releases](https://github.com/bariseser/redisos/releases) · [Report an issue](https://github.com/bariseser/redisos/issues)
+**[Releases](https://github.com/bariseser/redisos/releases)** · [Installation](#install) · [Feature guide](#explore-your-data) · [Report an issue](https://github.com/bariseser/redisos/issues)
+
+<sub>macOS 14 Sonoma or later &nbsp; · &nbsp; Intel and Apple Silicon &nbsp; · &nbsp; Universal DMG</sub>
+
+</div>
+
+---
 
 ## Install
 
@@ -39,15 +49,41 @@ To edit a saved connection, click the gear next to its name in the sidebar. You 
 
 ## Explore your data
 
-| Screen | What you can do |
+### Workspace
+
+| Tool | What you can do |
 | --- | --- |
-| **Overview** | Check memory, throughput, key counts and the role of each connected node. |
-| **Keys** | Search by part of a name or a pattern like `orders:*`. Press Return to search and use **Load More** for additional results. |
-| **Streams** | Browse older messages, view pending entries and lag by group, and inspect individual consumers. Browsing messages does not acknowledge them. |
-| **Pub/Sub** | Subscribe to a channel or pattern like `orders:*`, filter recent messages and inspect JSON. **Replay** loads a message into the editor. Click **Send** to publish it. |
-| **CLI** | Run supported commands, reuse history and save snippets. Use ↑ and ↓ for history and Tab for completion. |
-| **Monitoring** | Follow memory, CPU, throughput and network traffic. Inspect clients and slow commands. |
-| **Data Tools** | Import and export keys. Review the destination connection and database before writing. |
+| **Overview** | Compare primary endpoints, Redis versions, roles, key counts, memory, clients and throughput. |
+| **Keys** | Search by substring or pattern, switch between list and tree views, pin favorites, inspect TTL and watch values change. Create, edit, rename, copy or delete keys. |
+| **Advanced Search** | Filter by node, type, expiry, memory size or text in a value preview. |
+| **CLI** | Run supported commands in tabs, browse history with ↑ and ↓, complete commands with Tab and reuse snippets and collections. |
+
+### Messaging
+
+**Streams** · Follow live entries or page through older messages. Filter by ID, field or value. Browsing does not acknowledge entries.
+
+**Consumer groups** · Check lag, pending IDs, delivery attempts and consumer idle time. Manage groups, acknowledge or claim messages and trim streams. Replay creates a new entry.
+
+**Pub/Sub** · Subscribe to channels or patterns like `orders:*`. Inspect traffic, pause the display, filter the last 500 messages and export previews. Compose JSON, save templates and review replays before sending.
+
+### Observability
+
+| Tool | What you can do |
+| --- | --- |
+| **Monitoring** | Compare CPU, memory, throughput, network and cache hit ratio over 1, 5 or 15 minutes. Inspect clients, slow commands and local write activity. |
+| **Diagnostics** | Review topology, replication lag, health checks and slow commands grouped by client or command. |
+| **Memory Analyzer** | Sample up to 10,000 keys. Find large keys, missing expirations and memory usage by prefix or data type. |
+
+### Utilities
+
+- **Compare** key previews across environments or within a connection.
+- **Locks** shows owner tokens and expiry for known string lock prefixes.
+- **Data Tools** imports and exports keys using JSON, CSV or Redis commands.
+- **Value decoder** reads text, JSON, Base64, hex, Gzip, MessagePack, Protobuf and selected Go Gob types. For Protobuf, supply a descriptor set and a message name.
+
+### Made for macOS
+
+Switch between light and dark mode, restore saved sessions and use the menu bar for quick access. Settings lets you enable notifications, lock on hide and require Touch ID or your Mac password before opening production connections.
 
 ## Shortcuts
 

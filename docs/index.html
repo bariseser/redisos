@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redisos — Native Redis client for Mac</title>
+<meta name="description" content="Explore Redis keys, follow Streams and Pub/Sub, run commands and diagnose performance in a native macOS app. For Intel and Apple Silicon.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="tour.js"></script>
+</head>
+<body>
+<header><a class="brand" href="./"><img src="icon.png" alt="" width="42" height="42">redisos</a>
+<nav><a href="#tour">Tour</a><a href="#features">Features</a><a href="#install">Install</a><a href="https://github.com/bariseser/redisos">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<p class="eyebrow">Native macOS app &nbsp; / &nbsp; Intel + Apple Silicon</p>
+<h1>Redis, at home<br>on <em>your Mac.</em></h1>
+<p>Inspect a key, follow an order through a stream, or track down a slow command. Keep your Redis connections together in one native workspace.</p>
+<div class="actions"><a class="primary" href="https://github.com/bariseser/redisos/releases">View releases ↗</a><a class="secondary" href="#install">Install with Homebrew</a></div>
+</section>
+<section id="tour" aria-label="Interactive feature tour">
+<div class="window">
+<div class="bar"><i></i><i></i><i></i><strong>Storefront</strong> <small>127.0.0.1:6379</small><span>Sample data</span></div>
+<div class="workspace">
+<div id="sidebar" aria-label="Select a feature"></div>
+<div class="pane" aria-live="polite"><div id="content"></div></div>
+</div></div>
+<noscript>Enable JavaScript for the interactive tour, or read the <a href="https://github.com/bariseser/redisos#readme">user guide</a>.</noscript>
+<div class="controls"><button id="prev" aria-label="Previous feature">←</button><span id="progress"></span><button id="next" aria-label="Next feature">→</button><small>Interactive preview · Choose a tool to explore</small></div>
+</section>
+<section class="block" id="features">
+<p class="eyebrow">Feature guide</p><h2>From connection to diagnosis.</h2>
+<div id="guide"></div>
+</section>
+<section class="block" id="install">
+<p class="eyebrow">macOS 14 Sonoma or later</p>
+<h2>One download for both chips.</h2>
+<p>Choose <b>redisos.dmg</b> in <a href="https://github.com/bariseser/redisos/releases">GitHub Releases</a> and drag redisos into Applications. The app includes all decoders. No extra runtimes are required.</p>
+<p>Prefer Homebrew? Once the first stable version is in the <a href="https://github.com/bariseser/homebrew-tap">tap</a>, run this command.</p>
+<div class="command"><code id="brew">brew install --cask bariseser/tap/redisos</code><button id="copy">Copy</button></div>
+<small>Current builds are ad hoc signed and have not been notarized by Apple. macOS may block them from opening.</small>
+<details><summary>How do I connect?</summary><p>Open New Connection with ⇧⌘N. Enter a host and port or a Redis URL. Choose an environment and enable Read only for inspection. Add credentials under ACL, TLS, Sentinel &amp; session. Test the connection before saving.</p></details>
+<details><summary>Where are my credentials stored?</summary><p>Saved passwords use macOS Keychain. Snippets and saved Pub/Sub templates are plain text. Keep secrets out of them. For server-side permissions, configure Redis ACLs.</p></details>
+<details><summary>How do I update?</summary><p>Quit redisos, then replace the app with the latest DMG or run <code>brew upgrade --cask redisos</code> for Homebrew installations. Settings also supports an optional signed update feed.</p></details>
+</section>
+</main>
+<footer><span>Built by <a href="https://github.com/bariseser">Barış Eser</a></span><a href="mailto:bariseser@gmail.com">Contact</a><a href="https://github.com/bariseser/redisos/issues">Report an issue ↗</a></footer>
+</body></html>
