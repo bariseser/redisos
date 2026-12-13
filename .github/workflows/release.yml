@@ -70,17 +70,7 @@ jobs:
   homebrew:
     needs: release
     if: github.repository == 'bariseser/redisos' && !contains(github.ref_name, '-')
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions: {}
-    steps:
-      - name: Request Homebrew sync
-        env:
-          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$GH_TOKEN" ]]; then
-            echo "::warning::HOMEBREW_TAP_TOKEN missing. Run the tap sync manually."
-            exit 0
-          fi
-          gh workflow run sync.yml --repo bariseser/homebrew-tap --ref master
+    uses: ./.github/workflows/homebrew.yml
+    secrets:
+      HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}

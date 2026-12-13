@@ -16,13 +16,13 @@ Install Xcode with Swift Testing support and Go 1.24 or later. Run `./package.sh
 
 ## Releasing
 
-GitHub Actions runs Swift and decoder tests and validates packaging on pull requests and pushes to master or main. Manual runs only test. Pushing a new tag such as `v0.9.0-beta.1` creates a GitHub prerelease. Tags matching `vX.Y.Z` create stable releases. Only push release tags from reviewed commits. The release job needs Contents write permission in this repository.
+GitHub Actions runs Swift and decoder tests and validates packaging on pull requests and pushes to master or main. Manual runs of the release workflow only test. Pushing a new tag such as `v0.9.0-beta.1` creates a GitHub prerelease. Tags matching `vX.Y.Z` create stable releases. Only push release tags from reviewed commits. The release job needs Contents write permission in this repository.
 
 Each release includes redisos.dmg and redisos.dmg.sha256. Run `shasum -a 256 -c redisos.dmg.sha256` from the directory containing both downloads. After a stable release the Homebrew job dispatches the tap sync workflow. Publish a new tag for each change.
 
 ### Homebrew automation
 
-Create a fine-grained GitHub token with access only to bariseser/homebrew-tap and Actions read and write permission. Store it as the Actions repository secret `HOMEBREW_TAP_TOKEN` in bariseser/redisos. The release job publishes without this secret and reports a warning. If the token is missing or expired, run [Sync Homebrew packages](https://github.com/bariseser/homebrew-tap/actions/workflows/sync.yml) manually. Check the tap workflow for the final result.
+Create a fine-grained GitHub token with access only to bariseser/homebrew-tap and Actions read and write permission. Store it as the Actions repository secret `HOMEBREW_TAP_TOKEN` in bariseser/redisos. If dispatch fails, the published release remains available. To retry without publishing a new tag, run [Request Homebrew sync](https://github.com/bariseser/redisos/actions/workflows/homebrew.yml) on master. Changes to that workflow also trigger a sync to verify the integration. If the token is missing or expired, run [Sync Homebrew packages](https://github.com/bariseser/homebrew-tap/actions/workflows/sync.yml) manually. Check the tap workflow for the final result.
 
 ## Connections
 
