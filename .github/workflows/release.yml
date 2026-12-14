@@ -61,12 +61,24 @@ jobs:
         with:
           go-version-file: Decoder/go.mod
           cache-dependency-path: Decoder/go.sum
+      - name: Get current packaging script for a tagged release repair
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: packaging-tools
+          persist-credentials: false
+          sparse-checkout: dmg.sh
+          sparse-checkout-cone-mode: false
       - name: Build and verify universal macOS disk image
         run: |
           set -euo pipefail
           version=$(./scripts/version.sh "$RELEASE_TAG")
           APP_VERSION="$version" APP_BUILD="$((1000 + GITHUB_RUN_NUMBER))" ./package.sh
           test "$(plutil -extract CFBundleShortVersionString raw redisos.app/Contents/Info.plist)" = "$version"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            cp packaging-tools/dmg.sh ./dmg.sh
+          fi
           ./dmg.sh
           shasum -a 256 redisos.dmg > redisos.dmg.sha256
           shasum -a 256 -c redisos.dmg.sha256
