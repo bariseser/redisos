@@ -9,3 +9,9 @@
 *.p12
 *.p8
 /redisos.dmg.sha256
+*.pfx
+*.cer
+*.key
+*.pem
+*.certSigningRequest
+*.keychain-db

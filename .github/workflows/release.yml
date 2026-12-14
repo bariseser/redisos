@@ -6,6 +6,10 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      sign_only:
+        description: Test Developer ID signing and notarization without publishing
+        type: boolean
+        default: false
       tag:
         description: Existing release tag to repair (leave empty to run tests only)
         type: string
@@ -38,17 +42,19 @@ jobs:
       - run: go test ./...
         working-directory: Decoder
       - name: Check universal packaging
-        if: matrix.runner == 'macos-26' && !inputs.tag && !startsWith(github.ref, 'refs/tags/')
+        if: matrix.runner == 'macos-26' && !inputs.tag && !inputs.sign_only && !startsWith(github.ref, 'refs/tags/')
         run: |
           ./package.sh
 
   release:
     needs: test
     if: >-
+      github.repository == 'bariseser/redisos' && (
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && startsWith(inputs.tag, 'v'))
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' &&
+      (inputs.sign_only || startsWith(inputs.tag, 'v'))))
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 110
     permissions:
       contents: write
     concurrency: release-${{ inputs.tag || github.ref_name }}
@@ -61,28 +67,47 @@ jobs:
         with:
           go-version-file: Decoder/go.mod
           cache-dependency-path: Decoder/go.sum
-      - name: Get current packaging script for a tagged release repair
-        if: github.event_name == 'workflow_dispatch'
+      - name: Use signing tools from the workflow revision
+        if: inputs.tag
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           path: packaging-tools
           persist-credentials: false
-          sparse-checkout: dmg.sh
+          sparse-checkout: |
+            dmg.sh
+            scripts/sign-release.sh
+            scripts/verify-universal.sh
           sparse-checkout-cone-mode: false
-      - name: Build and verify universal macOS disk image
+      - name: Build universal application
         run: |
           set -euo pipefail
-          version=$(./scripts/version.sh "$RELEASE_TAG")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$RELEASE_TAG" == master ]]; then
+            version=0.0.0
+          else
+            version=$(./scripts/version.sh "$RELEASE_TAG")
+          fi
           APP_VERSION="$version" APP_BUILD="$((1000 + GITHUB_RUN_NUMBER))" ./package.sh
           test "$(plutil -extract CFBundleShortVersionString raw redisos.app/Contents/Info.plist)" = "$version"
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$RELEASE_TAG" != master ]]; then
             cp packaging-tools/dmg.sh ./dmg.sh
+            cp packaging-tools/scripts/{sign-release,verify-universal}.sh scripts/
           fi
-          ./dmg.sh
+      - name: Sign, notarize and staple the app and DMG
+        env:
+          SIGNING_RUNNER: ${{ runner.environment }}
+          APPLE_TEAM_ID: '9M635QGTD4'
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          DEVELOPER_ID_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: ./scripts/sign-release.sh
+      - name: Checksum the final stapled DMG
+        run: |
           shasum -a 256 redisos.dmg > redisos.dmg.sha256
           shasum -a 256 -c redisos.dmg.sha256
       - name: Publish release
+        if: ${{ !inputs.sign_only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -99,6 +124,8 @@ jobs:
             if has_asset redisos.dmg; then
               gh release download "$RELEASE_TAG" -R "$repo" -p redisos.dmg -D published
               hdiutil verify published/redisos.dmg
+              codesign --verify --strict published/redisos.dmg
+              xcrun stapler validate published/redisos.dmg
               (cd published && shasum -a 256 redisos.dmg) > redisos.dmg.sha256
             fi
             if has_asset redisos.dmg.sha256; then
@@ -118,12 +145,12 @@ jobs:
             if [[ "$RELEASE_TAG" == *-* ]]; then flags+=(--prerelease); fi
             gh release create "$RELEASE_TAG" redisos.dmg redisos.dmg.sha256 -R "$repo" \
               --title "redisos $RELEASE_TAG" --generate-notes \
-              --notes "Intel and Apple Silicon, macOS 14+. Ad hoc signed, not notarized by Apple." "${flags[@]}"
+              --notes "Intel and Apple Silicon, macOS 14+. Developer ID signed and notarized by Apple." "${flags[@]}"
           fi
 
   homebrew:
     needs: release
-    if: github.repository == 'bariseser/redisos' && !contains(inputs.tag || github.ref_name, '-')
+    if: github.repository == 'bariseser/redisos' && !inputs.sign_only && !contains(inputs.tag || github.ref_name, '-')
     permissions: {}
     uses: ./.github/workflows/homebrew.yml
     secrets:

@@ -39,7 +39,7 @@
 <p>Choose <b>redisos.dmg</b> in <a href="https://github.com/bariseser/redisos/releases">GitHub Releases</a> and drag redisos into Applications. The app includes all decoders. No extra runtimes are required.</p>
 <p>Prefer Homebrew? Once the first stable version is in the <a href="https://github.com/bariseser/homebrew-tap">tap</a>, run this command.</p>
 <div class="command"><code id="brew">brew install --cask bariseser/tap/redisos</code><button id="copy">Copy</button></div>
-<small>Current builds are ad hoc signed and have not been notarized by Apple. macOS may block them from opening.</small>
+<small>Version 0.0.1 is ad hoc signed and has not been notarized by Apple. macOS may block them from opening.</small>
 <details><summary>How do I connect?</summary><p>Open New Connection with ⇧⌘N. Enter a host and port or a Redis URL. Choose an environment and enable Read only for inspection. Add credentials under ACL, TLS, Sentinel &amp; session. Test the connection before saving.</p></details>
 <details><summary>Where are my credentials stored?</summary><p>Saved passwords use macOS Keychain. Snippets and saved Pub/Sub templates are plain text. Keep secrets out of them. For server-side permissions, configure Redis ACLs.</p></details>
 <details><summary>How do I update?</summary><p>Quit redisos, then replace the app with the latest DMG or run <code>brew upgrade --cask redisos</code> for Homebrew installations. Settings also supports an optional signed update feed.</p></details>

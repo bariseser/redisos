@@ -26,7 +26,7 @@ Browse keys, follow messages and investigate performance from one workspace.
 
 The same app runs on Intel and Apple Silicon Macs. All decoders are included. You only need access to a Redis server.
 
-> The app is ad hoc signed and has not been notarized by Apple. macOS may block it from opening.
+> Version 0.0.1 is ad hoc signed and has not been notarized by Apple. macOS may block it from opening.
 
 ### Homebrew
 
