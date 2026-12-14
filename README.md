@@ -30,13 +30,44 @@ The same app runs on Intel and Apple Silicon Macs. All decoders are included. Yo
 
 ### Homebrew
 
-After the first stable release appears in the [Homebrew tap](https://github.com/bariseser/homebrew-tap), install with:
+#### Install
 
 ```sh
 brew install --cask bariseser/tap/redisos
 ```
 
-To update a Homebrew installation, quit redisos and run `brew upgrade --cask redisos`. To remove the app, run `brew uninstall --cask redisos`.
+#### Update
+
+Quit redisos, then run the following command.
+
+```sh
+brew upgrade --cask bariseser/tap/redisos
+```
+
+#### Uninstall
+
+If you installed redisos with Homebrew, quit the app and use this command so Homebrew also removes its installation record.
+
+```sh
+brew uninstall --cask bariseser/tap/redisos
+```
+
+#### Troubleshooting
+
+**Homebrew reports an untrusted tap**
+
+If you trust the [redisos cask](https://github.com/bariseser/homebrew-tap/blob/master/Casks/redisos.rb), grant access to this cask alone, then retry your original command.
+
+```sh
+brew trust --cask bariseser/tap/redisos
+```
+
+**Homebrew says redisos is installed, but the app is missing**
+
+Moving redisos to the Trash in Finder can leave Homebrew’s installation record behind. If Homebrew says the latest version is already installed or the app source is missing, choose one of these options.
+
+- To restore the app, run `brew reinstall --cask --force bariseser/tap/redisos`.
+- To keep it uninstalled and clear the stale record, run `brew uninstall --cask --force bariseser/tap/redisos`.
 
 ## Connect to Redis
 

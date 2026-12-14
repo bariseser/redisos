@@ -37,12 +37,15 @@
 <p class="eyebrow">macOS 14 Sonoma or later</p>
 <h2>One download for both chips.</h2>
 <p>Choose <b>redisos.dmg</b> in <a href="https://github.com/bariseser/redisos/releases">GitHub Releases</a> and drag redisos into Applications. The app includes all decoders. No extra runtimes are required.</p>
-<p>Prefer Homebrew? Once the first stable version is in the <a href="https://github.com/bariseser/homebrew-tap">tap</a>, run this command.</p>
+<p>Install with Homebrew from the <a href="https://github.com/bariseser/homebrew-tap">redisos tap</a>.</p>
 <div class="command"><code id="brew">brew install --cask bariseser/tap/redisos</code><button id="copy">Copy</button></div>
-<small>Version 0.0.1 is ad hoc signed and has not been notarized by Apple. macOS may block them from opening.</small>
+<small>Version 0.0.1 is ad hoc signed and has not been notarized by Apple. macOS may block it from opening.</small>
 <details><summary>How do I connect?</summary><p>Open New Connection with ⇧⌘N. Enter a host and port or a Redis URL. Choose an environment and enable Read only for inspection. Add credentials under ACL, TLS, Sentinel &amp; session. Test the connection before saving.</p></details>
 <details><summary>Where are my credentials stored?</summary><p>Saved passwords use macOS Keychain. Snippets and saved Pub/Sub templates are plain text. Keep secrets out of them. For server-side permissions, configure Redis ACLs.</p></details>
-<details><summary>How do I update?</summary><p>Quit redisos, then replace the app with the latest DMG or run <code>brew upgrade --cask redisos</code> for Homebrew installations. Settings also supports an optional signed update feed.</p></details>
+<details><summary>How do I update?</summary><p>Quit redisos, then replace the app with the latest DMG or run <code>brew upgrade --cask bariseser/tap/redisos</code> for Homebrew installations. Settings also supports an optional signed update feed.</p></details>
+<details><summary>How do I uninstall redisos?</summary><p>Quit redisos. If you installed it with Homebrew, run <code>brew uninstall --cask bariseser/tap/redisos</code> to remove the app and its installation record. If you installed it from a DMG, move the app to the Trash in Finder.</p></details>
+<details><summary>Why does Homebrew report an untrusted tap?</summary><p>Homebrew may require explicit permission. If you trust the <a href="https://github.com/bariseser/homebrew-tap/blob/master/Casks/redisos.rb">redisos cask</a>, run <code>brew trust --cask bariseser/tap/redisos</code> and retry your command.</p></details>
+<details><summary>I deleted redisos in Finder. Why does Homebrew still say it’s installed?</summary><p>Finder leaves the Homebrew installation record behind. To restore redisos, run <code>brew reinstall --cask --force bariseser/tap/redisos</code>.</p><p>To keep it uninstalled and clear the record, run <code>brew uninstall --cask --force bariseser/tap/redisos</code>.</p></details>
 </section>
 </main>
 <footer><span>Built by <a href="https://github.com/bariseser">Barış Eser</a></span><a href="mailto:bariseser@gmail.com">Contact</a><a href="https://github.com/bariseser/redisos/issues">Report an issue ↗</a></footer>
