@@ -16,6 +16,12 @@ Browse keys, follow messages and investigate performance from one workspace.
 
 ---
 
+## Screenshots
+
+[![redisos showing a sample order as formatted JSON in the Keys browser](docs/screenshots/keys.jpg)](docs/screenshots/keys.jpg)
+
+[Keys](docs/screenshots/keys.jpg) · [Monitoring](docs/screenshots/monitoring.jpg) · [Overview](docs/screenshots/overview.jpg) · [CLI](docs/screenshots/cli.jpg) · [Streams](docs/screenshots/streams.jpg) · [Consumers](docs/screenshots/consumers.jpg) · [Pub/Sub](docs/screenshots/pubsub.jpg)
+
 ## Install
 
 ### Disk image
